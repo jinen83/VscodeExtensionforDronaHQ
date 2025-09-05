@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>We added a VS Code extension to DronaHQ visual development</title>
+  <style>
+    :root{
+      --bg:#f6fbfd;
+      --card:#ffffff;
+      --muted:#56606b;
+      --accent:#0ea5a4;
+      --accent-2:#036b6b;
+      --maxw:1100px;
+      --radius:12px;
+    }
+    html,body{ height:100%; }
+    body{
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background:linear-gradient(180deg,#f6fbfd 0%, #ffffff 60%);
+      color:#0f172a;
+      margin:0;
+      line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{
+      max-width:var(--maxw);
+      margin:28px auto;
+      padding:20px;
+    }
+
+    /* HERO */
+    .hero{
+      background:linear-gradient(90deg, rgba(6,182,212,0.07), rgba(10,132,139,0.03));
+      border-radius:14px;
+      padding:28px;
+      display:flex;
+      gap:18px;
+      align-items:center;
+      margin-bottom:18px;
+      box-shadow:0 8px 30px rgba(8,15,24,0.04);
+      overflow:hidden;
+      position:relative;
+    }
+    .hero-left{ flex:1; min-width:0; z-index:2; }
+    h1{ margin:0 0 8px 0; font-size:26px; line-height:1.12; }
+    .hero p{ margin:0; color:var(--muted); font-size:15px; }
+    .brand-link{
+      display:inline-block;
+      text-decoration:none;
+      color:var(--accent-2);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(6,182,212,0.12);
+      background:linear-gradient(180deg, rgba(6,182,212,0.03), transparent);
+      font-weight:600;
+      font-size:13px;
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .brand-link:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(6,182,212,0.08); }
+    .hero-right{
+      width:240px; height:140px; border-radius:10px; background:linear-gradient(180deg,#ffffff,#f0fbfb);
+      display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(8,15,24,0.04);
+      font-weight:700; color:#064e4c; position:relative; z-index:2;
+    }
+
+    /* subtle parallax background circles */
+    .bg-ellipse{
+      position:absolute;
+      right:-120px;
+      top:-80px;
+      width:520px;
+      height:520px;
+      background:radial-gradient(circle at 30% 30%, rgba(6,182,212,0.09), transparent 30%);
+      transform:translateZ(0);
+      transition:transform .12s linear;
+      filter:blur(12px);
+      z-index:1;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 6px 18px rgba(8,15,24,0.04);
+      margin-bottom:18px;
+    }
+    .grid{
+      display:grid;
+      gap:18px;
+    }
+    .two{
+      grid-template-columns: 1fr 340px;
+    }
+    @media (max-width:980px){ .two{ grid-template-columns: 1fr; } .hero{flex-direction:column;align-items:stretch} .hero-right{width:100%;height:140px} h1{font-size:22px} .bg-ellipse{display:none} }
+    h2{ margin:0 0 10px 0; font-size:20px; }
+    .muted{ color:var(--muted); }
+    .small{ font-size:13px; color:var(--muted); }
+    .iframe-wrap{
+      width:100%;
+      height:520px;
+      border-radius:10px;
+      overflow:hidden;
+      border:1px solid #e6eef2;
+      background:white;
+      position:relative;
+    }
+    .iframe-wrap iframe{ display:block; border:0; width:100%; height:100%; }
+
+    /* popout icon */
+    .popout {
+      position:absolute;
+      top:12px;
+      right:12px;
+      background:rgba(255,255,255,0.95);
+      border-radius:8px;
+      box-shadow:0 6px 18px rgba(8,15,24,0.06);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:40px;
+      height:40px;
+      cursor:pointer;
+      border:1px solid rgba(6,182,212,0.08);
+      z-index:5;
+    }
+    .popout svg{ width:18px; height:18px; color:var(--accent-2); }
+
+    .prose p{ margin:12px 0; color: #0b1220; }
+    .code-mock{
+      background:#0b1220; color:#e6eef2;
+      padding:12px; border-radius:8px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+      font-size:13px; white-space:pre-wrap;
+    }
+    .yt{
+      flex:1 1 560px;
+      min-width:280px;
+      border-radius:8px;
+      overflow:hidden;
+      border:1px solid #e6eef2;
+    }
+    .aside{
+      padding:12px;
+      border-radius:8px;
+      border:1px dashed #e6eef2;
+      background:linear-gradient(180deg,#ffffff, #fbfeff);
+    }
+    footer{
+      margin-top:18px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .author{
+      display:flex; gap:14px; align-items:flex-start;
+    }
+    .avatar{
+      width:72px; height:72px; border-radius:8px; background:linear-gradient(90deg,#e6eef2,#f6fbfb);
+      display:flex; align-items:center; justify-content:center; font-weight:700; color:#111827;
+    }
+    .badges{ margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;}
+    .badge{ background:#eef7f6; color:#064e4c; padding:6px 8px; border-radius:999px; font-size:12px;}
+    .note{ font-size:13px; color:var(--muted); }
+    ul{ margin:10px 0 10px 20px; }
+
+    /* animated visual->code svg */
+    .v2c {
+      width:140px; height:64px; display:flex; align-items:center; justify-content:center;
+    }
+    .arrow {
+      stroke:var(--accent-2);
+      stroke-width:1.6;
+      fill:none;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      opacity:0.95;
+    }
+    
+    .callout {
+  font-size: 18px;
+  font-weight: 500;
+  font-style: italic;
+  color: #036b6b;
+  border-left: 4px solid #0ea5a4;
+  padding: 12px 16px;
+  margin: 20px 0;
+  background: #f0fbfb;
+  border-radius: 8px;
+}
+
+    
+    .pulse {
+      animation: pulseMove 1.6s infinite;
+    }
+    @keyframes pulseMove {
+      0% { transform: translateX(-6px); opacity:0.2; }
+      50% { transform: translateX(6px); opacity:0.95; }
+      100% { transform: translateX(-6px); opacity:0.2; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero" role="banner">
+      <div class="bg-ellipse" id="bgEllipse" aria-hidden="true"></div>
+
+      <div class="hero-left">
+        <h1>We added a VS Code extension to DronaHQ visual development</h1>
+        <p>Visual builders let teams compose interfaces and wire logic fast. As projects scale, we preserve that momentum and add a developer-first route to make large edits predictable and fast.</p>
+        <p style="margin-top:10px">
+          <a class="brand-link" href="https://dronahq.com" target="_blank" rel="noopener noreferrer">DronaHQ — developer platform</a>
+        </p>
+      </div>
+
+      <div class="hero-right" aria-hidden="true">
+        <!-- animated visual -> code svg -->
+        <div class="v2c" aria-hidden="true">
+          <svg viewBox="0 0 140 64" width="140" height="64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visual to Code">
+            <!-- Visual box -->
+            <rect x="6" y="12" width="40" height="40" rx="6" ry="6" fill="#f0fbfb" stroke="rgba(6,182,212,0.18)" />
+            <text x="26" y="36" font-size="9" text-anchor="middle" fill="#036b6b" font-weight="700">Visual</text>
+
+            <!-- Code box -->
+            <rect x="94" y="12" width="40" height="40" rx="6" ry="6" fill="#fff" stroke="rgba(6,182,212,0.18)" />
+            <text x="114" y="36" font-size="9" text-anchor="middle" fill="#036b6b" font-weight="700">Code</text>
+
+            <!-- animated arrows -->
+            <g class="pulse" transform="translate(0,0)">
+              <path class="arrow" d="M52 32 H88" />
+              <path class="arrow" d="M76 24 L88 32 L76 40" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <article class="card prose">
+      <h2>Visual tooling: an extraordinary head start</h2>
+      <p>
+        Visual builders dramatically reduce the friction of composing screens, wiring data bindings, and connecting interactions. Engineers, designers and product folks can get meaningful, production-quality apps started quickly.
+      </p>
+
+      <h2>When the hidden costs surface</h2>
+      <p>
+        One afternoon on a walk with my co-founder and CTO, I found myself putting words to something subtle: the <em>hidden cost of visual development</em>. On the surface, dragging and dropping feels effortless. But under the hood, every micro-edit — moving a button, resizing a card, adjusting a property — forces the canvas to do heavy work. And as the app grows, that cost compounds.
+      </p>
+      <p>
+        “It’s like we’re re-rendering the world for every tiny change,” I told him. He laughed, but he also knew it was true. That constant recalculation is what slowly erodes the smooth experience developers expect.
+      </p>
+      <p>
+        That conversation nudged us in a new direction: what if we opened up the <strong>meta code</strong> behind the canvas? What if developers could not only see it but also edit it directly, sidestepping rerenders for every tweak? That was the seed of the VS Code extension — a way to give engineers both the visual speed and the coding control.
+      </p>
+
+      <h2>Before we go further — a short detour for curious engineers</h2>
+      <p>
+        I want to take a small detour to explain, for curious engineers, what happens behind the scenes when a live canvas responds to your every nudge. Understanding these internal costs makes the rationale of the toggle clearer: it’s not adversarial to visual tooling — it’s a pragmatic complement.
+      </p>
+
+      
+      <p>
+        When the canvas is live, several systems run as you edit:
+      </p>
+      <ul>
+        <li><strong>Collision detection</strong> — making sure components don’t overlap improperly. A naive implementation checks each component against every other, producing <code>O(M²)</code> behavior.</li>
+        <li><strong>Resizing & reflow</strong> — a change in one container can cascade through the layout tree and force many recalculations.</li>
+        <li><strong>Property propagation & bindings</strong> — updates to shared properties or constraints can cause many dependent nodes to recompute their state.</li>
+      </ul>
+
+      <blockquote class="callout">
+  <span>“Experience the sluggishness of canvas. start with smaller inital components and then drag and drop components and try and drop them over another component & observe the milli seconds it needs while adjusting the canvas. Repeat this with larger set of initial components and also check on throttled CPUs to appreciate the issue even more”</span>
+</blockquote>
+
+      <p class="small muted">You should observe that initial experience is amazing and in a few micro seconds canvas does the drops. Also you may observe that even in a optimized canvas a component drop may not always need resizing/ collision detection and work happens in a few micro seconds. </p>
+
+      <div class="iframe-wrap" aria-hidden="false" title="Visual web builder simulation">
+        <div class="popout" id="popoutBtn" role="button" aria-label="Open simulator in new window" title="Open simulator in new window">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 3h7v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 14L21 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 21H3V3h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <iframe src="https://jinen83.github.io/visualWebBuilderSim/" width="100%" height="100%" frameborder="0"></iframe>
+      </div>
+
+      <p style="margin-top:12px; font-weight:600;">So, just going a step further — here is the Big-O complexity of the operations above:</p>
+
+      <pre class="code-mock">O(N × M × K + M²)
+N = number of screens
+M = components per screen
+K = edit iterations in a session
+M² = pairwise operations (collision checks, naive overlap tests)</pre>
+
+      <h2>ok so here is how DronaHQ solves this — we bring in a smooth toggle to switch between VS Code editor and visual dev</h2>
+      <p>
+        The toggle preserves the visual canvas for composition while giving developers a direct, efficient path to edit the underlying metadata in VS Code. Use the canvas for composition, then switch to the editor to batch changes, run structural edits, or perform large refactors — and publish once.
+      </p>
+
+      <div class="grid two">
+        <div class="card">
+          <h3 style="margin-top:0">Solution benefits</h3>
+          <ul>
+            <li><strong>Batch edits:</strong> change many properties in code and publish once — avoid repeated M² passes.</li>
+            <li><strong>Editor productivity:</strong> multi-cursor, fast search/replace, and code actions for broad refactors.</li>
+            <li><strong>Hybrid workflow:</strong> visual for composition; code for scale and maintenance.</li>
+            <li><strong>Smoother across machines:</strong> reduced live recalculations keeps sessions responsive for the team.</li>
+          </ul>
+        </div>
+
+        <aside class="aside">
+          <h4 style="margin:0 0 6px 0">Quick walkthrough (V1.0)</h4>
+          <p class="small muted">A short demo of how the VS Code extension integrates with the visual builder. Replace the URL with your final video when available.</p>
+          <div class="yt">
+            <iframe width="100%" height="215" src="https://www.youtube.com/embed/dummyLink" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+            </iframe>
+          </div>
+        </aside>
+      </div>
+
+      <h2>Roadmap</h2>
+      <ul>
+        <li>Editor ergonomics in VS Code: templates, multi-cursor utilities, structural edits.</li>
+        <li>Incremental publish and smarter sync — avoid rebuilding entire screens after every change.</li>
+        <li>Canvas performance: spatial indexing and smarter invalidation to cut pairwise work.</li>
+        <li><strong>Windsurf / Cursor-enlightened features:</strong> ergonomic bulk edits, guided structural changes, and lightweight transforms — make large edits and pattern maintenance trivial.</li>
+      </ul>
+
+      <h2>Conclusion</h2>
+      <p class="muted">
+        Visual development is the fastest way to get started. For teams scaling to many screens and use-cases, the VS Code extension provides a pragmatic path: keep the canvas where it helps, switch to code when you need speed and predictability. We acknowledge the complexity of understanding generated metadata today — and we are committed to simplifying that model by ~10× in future iterations so developers can reason about and maintain their apps more easily.
+      </p>
+    </article>
+
+    <section class="card author" aria-labelledby="about-heading">
+      <div style="flex:1">
+        <h3 id="about-heading">About the author</h3>
+        <div style="display:flex; gap:12px; align-items:flex-start">
+          <div class="avatar">JD</div>
+          <div>
+            <strong>Jinen Dedhia</strong>
+            <div class="note">Co-founder at <a class="brand-link" href="https://dronahq.com" target="_blank" rel="noopener noreferrer">DronaHQ</a>, a developer platform for building internal web and mobile apps.</div>
+            <p class="small muted" style="margin-top:8px">
+              Jinen blends engineering experience with product and go-to-market leadership. He works with developer communities and product teams to make internal app development faster and more predictable.
+            </p>
+            <div class="badges" style="margin-top:10px">
+              <span class="badge">Co-founder, DronaHQ</span>
+              <span class="badge">Engineering & GTM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="card small muted">
+      <div>Published by DronaHQ — developer platform</div>
+      <div style="margin-top:8px">When you have the final YouTube link, send it and I’ll swap the placeholder embed. I can also add the Monaco-based mock editor for the toggle if you'd like.</div>
+    </footer>
+  </main>
+
+  <script>
+    // Parallax: move background ellipse with mouse
+    (function(){
+      const ellipse = document.getElementById('bgEllipse');
+      document.addEventListener('mousemove', (e) => {
+        if(!ellipse) return;
+        const w = window.innerWidth, h = window.innerHeight;
+        const nx = (e.clientX / w) - 0.5;
+        const ny = (e.clientY / h) - 0.5;
+        const tx = nx * -18; // subtle
+        const ty = ny * -8;
+        ellipse.style.transform = `translate(${tx}px, ${ty}px)`;
+      });
+    })();
+
+    // Popout button behavior
+    (function(){
+      const popout = document.getElementById('popoutBtn');
+      const simUrl = 'https://jinen83.github.io/visualWebBuilderSim/';
+      if(popout){
+        popout.addEventListener('click', () => {
+          window.open(simUrl, '_blank', 'noopener');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
